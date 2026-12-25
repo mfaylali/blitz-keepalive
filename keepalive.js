@@ -15,11 +15,25 @@ const { chromium } = require('playwright');
     window.chrome = { runtime: {} };
   });
   const page = await context.newPage();
-  const resp = await page.goto('https://luxanella.prod.page/', { waitUntil: 'networkidle', timeout: 60000 });
-  const status = resp.status();
-  await page.waitForTimeout(2000 + Math.random()*3000);
+
+  const URL = 'https://luxanella.prod.page/';
+  let lastStatus = 0;
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    try {
+      const resp = await page.goto(URL, { waitUntil: 'networkidle', timeout: 60000 });
+      lastStatus = resp.status();
+      console.log(`Attempt ${attempt}: Visit ${lastStatus} - ${new Date().toISOString()}`);
+      if (lastStatus === 200) { console.log('✅ Blitz awake'); break; }
+    } catch (e) {
+      console.log(`Attempt ${attempt}: error ${e.message}`);
+    }
+    if (attempt < 4) { await page.waitForTimeout(8000); }  // laisse le cold start finir
+  }
+
+  // scroll humain
   await page.evaluate(() => window.scrollBy(0, 300 + Math.random()*200));
-  console.log(`Visit ${status} - ${new Date().toISOString()}`);
-  if (status !== 200) { console.error(`❌ Unexpected status ${status}`); process.exit(1); }
   await browser.close();
+
+  if (lastStatus !== 200) { console.error(`❌ Still ${lastStatus} after retries`); process.exit(1); }
+  console.log('✅ Done');
 })();
