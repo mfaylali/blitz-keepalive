@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
   });
   const page = await context.newPage();
 
-  const URL = 'https://luxanella.prod.page/';
+  const URL = 'https://www.luxanella.com/';
   let lastStatus = 0;
   for (let attempt = 1; attempt <= 4; attempt++) {
     try {
