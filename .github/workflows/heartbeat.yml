@@ -1,0 +1,23 @@
+name: Heartbeat
+on:
+  schedule:
+    - cron: '0 0 1 * *'  # 1er du mois
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Touch heartbeat file
+        run: |
+          mkdir -p .github
+          date > .github/heartbeat.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .github/heartbeat.txt
+          git commit -m "chore: heartbeat $(date +%Y-%m-%d)" || true
+          git push || true
