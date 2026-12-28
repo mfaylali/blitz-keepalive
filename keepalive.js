@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 
 (async () => {
   const browser = await chromium.launch({
-    headless: true,
+    headless: false,
     args: ['--disable-blink-features=AutomationControlled','--no-sandbox','--disable-setuid-sandbox'],
   });
   const context = await browser.newContext({
@@ -13,6 +13,10 @@ const { chromium } = require('playwright');
     Object.defineProperty(navigator, 'webdriver', { get: () => false });
     Object.defineProperty(navigator, 'plugins', { get: () => [1,2,3,4,5] });
     window.chrome = { runtime: {} };
+    Object.defineProperty(navigator, 'languages', { get: () => ['en-US', 'en'] });
+    Object.defineProperty(navigator, 'permissions', {
+      get: () => ({ query: async () => ({ state: 'granted' }) }),
+    });
   });
   const page = await context.newPage();
 
