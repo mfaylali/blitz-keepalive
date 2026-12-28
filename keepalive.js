@@ -16,14 +16,19 @@ const { chromium } = require('playwright');
   });
   const page = await context.newPage();
 
-  const URL = 'https://www.luxanella.com/';
+  const URLS = [
+    'https://luxanella.prod.page/',         // ← Blitz direct (celui qui compte)
+    'https://www.luxanella.com/',           // ← Vercel (bonus, réveille l'ISR)
+  ];
   let lastStatus = 0;
   for (let attempt = 1; attempt <= 4; attempt++) {
     try {
-      const resp = await page.goto(URL, { waitUntil: 'networkidle', timeout: 60000 });
+      for (const URL of URLS) {
+        const resp = await page.goto(URL, { waitUntil: 'networkidle', timeout: 60000 });
       lastStatus = resp.status();
       console.log(`Attempt ${attempt}: Visit ${lastStatus} - ${new Date().toISOString()}`);
-      if (lastStatus === 200) { console.log('✅ Blitz awake'); break; }
+      if (lastStatus === 200) { console.log(`✅ ${URL} awake`); }
+      }
     } catch (e) {
       console.log(`Attempt ${attempt}: error ${e.message}`);
     }
